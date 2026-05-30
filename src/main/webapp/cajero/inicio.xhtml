@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<ui:composition template="../template.xhtml">
+
+    <ui:define name="titulo">Cajero — Inicio</ui:define>
+
+    <ui:define name="sidebar">
+        <span class="menu-title">Cajero</span>
+        <a href="#{request.contextPath}/cajero/inicio.xhtml" class="active">🏠 Inicio</a>
+        <a href="#{request.contextPath}/cajero/clientes.xhtml">👤 Clientes</a>
+        <a href="#{request.contextPath}/cajero/cuentas.xhtml">💳 Cuentas</a>
+        <a href="#{request.contextPath}/cajero/operaciones.xhtml">💰 Depósito / Retiro</a>
+        <a href="#{request.contextPath}/cajero/prestamos.xhtml">📋 Préstamos</a>
+        <a href="#{request.contextPath}/cajero/dependientes.xhtml">🏪 Dependientes</a>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="page-title">Bienvenid@, #{sessionBean.usuarioActual.nombre}</h1>
+
+        <!-- Stats rápidos -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">#{cajeroBean.totalOperaciones}</div>
+                <div class="stat-label">Operaciones hoy</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">#{cajeroBean.totalPrestamos}</div>
+                <div class="stat-label">Préstamos activos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">#{cajeroBean.totalClientes}</div>
+                <div class="stat-label">Clientes registrados</div>
+            </div>
+        </div>
+
+        <!-- Acciones rápidas -->
+        <div class="card">
+            <div class="card-title">Acciones rápidas</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+                <a href="#{request.contextPath}/cajero/clientes.xhtml"
+                   style="text-decoration:none">
+                    <div class="stat-card" style="cursor:pointer;border-left-color:#27ae60">
+                        <div style="font-size:28px">👤</div>
+                        <div class="stat-label" style="margin-top:6px;font-weight:600">Registrar cliente</div>
+                    </div>
+                </a>
+                <a href="#{request.contextPath}/cajero/dependientes.xhtml"
+                   style="text-decoration:none">
+                    <div class="stat-card" style="cursor:pointer;border-left-color:#2980b9">
+                        <div style="font-size:28px">🏪</div>
+                        <div class="stat-label" style="margin-top:6px;font-weight:600">Registrar dependiente</div>
+                    </div>
+                </a>
+                <a href="#{request.contextPath}/cajero/operaciones.xhtml"
+                   style="text-decoration:none">
+                    <div class="stat-card" style="cursor:pointer;border-left-color:#8e44ad">
+                        <div style="font-size:28px">💵</div>
+                        <div class="stat-label" style="margin-top:6px;font-weight:600">Depósito / Retiro</div>
+                    </div>
+                </a>
+                <a href="#{request.contextPath}/cajero/prestamos.xhtml"
+                   style="text-decoration:none">
+                    <div class="stat-card" style="cursor:pointer;border-left-color:#e67e22">
+                        <div style="font-size:28px">📋</div>
+                        <div class="stat-label" style="margin-top:6px;font-weight:600">Nuevo préstamo</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Actividad reciente -->
+        <div class="card">
+            <div class="card-title">Actividad reciente</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Cliente</th>
+                            <th>Cuenta</th>
+                            <th>Monto</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" style="text-align:center;color:#7f8c8d;padding:20px">
+                                Conecta el bean para cargar transacciones recientes
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </ui:define>
+
+</ui:composition>
+</html>

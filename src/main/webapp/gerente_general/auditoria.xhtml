@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<ui:composition template="../template.xhtml">
+    <ui:define name="titulo">Auditoría Global</ui:define>
+
+    <ui:define name="sidebar">
+        <span class="menu-title">Gerente General</span>
+        <a href="#{request.contextPath}/gerente_general/inicio.xhtml">🏠 Inicio</a>
+        <a href="#{request.contextPath}/gerente_general/sucursales.xhtml">🏢 Sucursales</a>
+        <a href="#{request.contextPath}/gerente_general/personal.xhtml">👥 Aprobaciones RRHH</a>
+        <a href="#{request.contextPath}/gerente_general/auditoria.xhtml" class="active">📊 Auditoría global</a>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="page-title">Monitor Transaccional Global</h1>
+
+        <!-- Filtros -->
+        <div class="card">
+            <div class="card-title">Filtros</div>
+            <h:form id="formFiltro">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipo de movimiento</label>
+                        <h:selectOneMenu value="#{gerenteGeneralBean.filtroTipo}"
+                                         styleClass="form-control">
+                            <f:selectItem itemLabel="Todos"          itemValue=""/>
+                            <f:selectItem itemLabel="Depósitos"      itemValue="DEPOSITO"/>
+                            <f:selectItem itemLabel="Retiros"        itemValue="RETIRO"/>
+                            <f:selectItem itemLabel="Transferencias" itemValue="TRANSFERENCIA"/>
+                        </h:selectOneMenu>
+                    </div>
+                    <div class="form-group">
+                        <label>&#160;</label>
+                        <h:commandButton value="Aplicar filtro"
+                                         action="#{gerenteGeneralBean.filtrarTransacciones}"
+                                         styleClass="btn btn-primary"
+                                         style="width:100%"/>
+                    </div>
+                </div>
+            </h:form>
+        </div>
+
+        <!-- Tabla de transacciones -->
+        <div class="card">
+            <div class="card-title">Todos los movimientos del banco</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tipo</th>
+                            <th>Cuenta origen</th>
+                            <th>Cuenta destino</th>
+                            <th>Monto</th>
+                            <th>Ejecutado por</th>
+                            <th>Comisión dep.</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{gerenteGeneralBean.transaccionesFiltradas}" var="t">
+                            <tr>
+                                <td>#{t.idTransaccion}</td>
+                                <td>
+                                    <span class="badge
+                                        #{t.tipo == 'DEPOSITO'      ? 'badge-aprobado'  :
+                                          t.tipo == 'RETIRO'        ? 'badge-rechazado' :
+                                          'badge-espera'}">
+                                        #{t.tipo}
+                                    </span>
+                                </td>
+                                <td>#{t.cuentaOrigen != null ? t.cuentaOrigen : '—'}</td>
+                                <td>#{t.cuentaDestino != null ? t.cuentaDestino : '—'}</td>
+                                <td style="font-weight:700">
+                                    $<h:outputText value="#{t.monto}">
+                                        <f:convertNumber pattern="#,##0.00"/>
+                                    </h:outputText>
+                                </td>
+                                <td>
+                                    #{t.usuarioEjecutor != null ? t.usuarioEjecutor.nombreCompleto : 'Sistema'}
+                                </td>
+                                <td>
+                                    #{t.comisionDependiente != null ? '$' : '—'}
+                                    <h:outputText value="#{t.comisionDependiente}"
+                                                  rendered="#{t.comisionDependiente != null}">
+                                        <f:convertNumber pattern="#,##0.00"/>
+                                    </h:outputText>
+                                </td>
+                                <td>
+                                    <h:outputText value="#{t.fechaTransaccion}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                                    </h:outputText>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                        <h:panelGroup rendered="#{empty gerenteGeneralBean.transaccionesFiltradas}">
+                            <tr>
+                                <td colspan="8" style="text-align:center;color:#7f8c8d;padding:24px">
+                                    No hay transacciones registradas.
+                                </td>
+                            </tr>
+                        </h:panelGroup>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

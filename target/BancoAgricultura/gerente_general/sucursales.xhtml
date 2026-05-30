@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<ui:composition template="../template.xhtml">
+    <ui:define name="titulo">Gerente General — Sucursales</ui:define>
+
+    <ui:define name="sidebar">
+        <span class="menu-title">Gerente General</span>
+        <a href="#{request.contextPath}/gerente_general/inicio.xhtml">🏠 Inicio</a>
+        <a href="#{request.contextPath}/gerente_general/sucursales.xhtml" class="active">🏢 Sucursales</a>
+        <a href="#{request.contextPath}/gerente_general/personal.xhtml">👥 Aprobaciones RRHH</a>
+        <a href="#{request.contextPath}/gerente_general/auditoria.xhtml">📊 Auditoría global</a>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="page-title">Gestión de Sucursales</h1>
+
+        <h:messages styleClass="alert alert-success" globalOnly="true"/>
+
+        <!-- Crear nueva sucursal -->
+        <div class="card">
+            <div class="card-title">Registrar nueva sucursal</div>
+            <h:form id="formSucursal">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre de la sucursal</label>
+                        <h:inputText value="#{gerenteGeneralBean.nuevaSucursal.nombre}"
+                                     placeholder="Ej: Banco Pecunia Norte" required="true"
+                                     styleClass="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Ubicación</label>
+                        <h:inputText value="#{gerenteGeneralBean.nuevaSucursal.ubicacion}"
+                                     placeholder="Ej: Santa Ana, Av. Independencia"
+                                     styleClass="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Asignar Gerente de Sucursal</label>
+                    <h:selectOneMenu value="#{gerenteGeneralBean.idGerenteSucursalAsignado}"
+                                     styleClass="form-control">
+                        <f:selectItem itemLabel="-- Seleccione un gerente --" itemValue=""/>
+                        <f:selectItems value="#{gerenteGeneralBean.listaGerentesSucursal}"
+                                       var="g"
+                                       itemValue="#{g.idUsuario}"
+                                       itemLabel="#{g.nombreCompleto} (#{g.dui})"/>
+                    </h:selectOneMenu>
+                </div>
+                <h:commandButton value="Crear sucursal"
+                                 action="#{gerenteGeneralBean.crearSucursal}"
+                                 styleClass="btn btn-primary"/>
+            </h:form>
+        </div>
+
+        <!-- Lista de sucursales -->
+        <div class="card">
+            <div class="card-title">Sucursales registradas</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nombre</th>
+                            <th>Ubicación</th>
+                            <th>Gerente asignado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{gerenteGeneralBean.todasSucursales}" var="s">
+                            <tr>
+                                <td>#{s.idSucursal}</td>
+                                <td><strong>#{s.nombre}</strong></td>
+                                <td>#{s.ubicacion}</td>
+                                <td>
+                                    #{s.gerenteSucursal != null ? s.gerenteSucursal.nombreCompleto : 'Sin asignar'}
+                                </td>
+                                <td>
+                                    <h:form>
+                                        <h:selectOneMenu value="#{gerenteGeneralBean.idGerenteCambio}"
+                                                         styleClass="form-control"
+                                                         style="width:160px;display:inline-block">
+                                            <f:selectItem itemLabel="Cambiar gerente..." itemValue=""/>
+                                            <f:selectItems value="#{gerenteGeneralBean.listaGerentesSucursal}"
+                                                           var="g"
+                                                           itemValue="#{g.idUsuario}"
+                                                           itemLabel="#{g.nombre}"/>
+                                        </h:selectOneMenu>
+                                        &#160;
+                                        <h:commandButton value="Asignar"
+                                            action="#{gerenteGeneralBean.cambiarGerente(s.idSucursal)}"
+                                            styleClass="btn btn-secondary btn-sm"/>
+                                    </h:form>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

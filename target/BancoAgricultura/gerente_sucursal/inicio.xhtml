@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<ui:composition template="../template.xhtml">
+    <ui:define name="titulo">Gerente de Sucursal</ui:define>
+
+    <ui:define name="sidebar">
+        <span class="menu-title">Gerente Sucursal</span>
+        <a href="#{request.contextPath}/gerente_sucursal/inicio.xhtml" class="active">🏠 Inicio</a>
+        <a href="#{request.contextPath}/gerente_sucursal/personal.xhtml">👥 Personal</a>
+        <a href="#{request.contextPath}/gerente_sucursal/prestamos.xhtml">📋 Préstamos</a>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="page-title">
+            Bienvenid@, #{sessionBean.usuarioActual.nombre} — Gerente de Sucursal
+        </h1>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">#{gerenteSucursalBean.totalEmpleados}</div>
+                <div class="stat-label">Empleados activos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">#{gerenteSucursalBean.prestamosPendientes}</div>
+                <div class="stat-label">Préstamos en espera</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">#{gerenteSucursalBean.solicitudesPendientes}</div>
+                <div class="stat-label">Solicitudes de personal</div>
+            </div>
+        </div>
+
+        <!-- Panel de Préstamos pendientes -->
+        <div class="card">
+            <div class="card-title">Panel de Préstamos — Pendientes de aprobación</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Solicitante</th>
+                            <th>Cajero</th>
+                            <th>Monto</th>
+                            <th>Cuota/mes</th>
+                            <th>Plazo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{gerenteSucursalBean.prestamosEnEspera}" var="p">
+                            <tr>
+                                <td>#{p.cliente.nombreCompleto}</td>
+                                <td>#{p.cajero.nombreCompleto}</td>
+                                <td><strong>$<h:outputText value="#{p.montoSolicitado}">
+                                    <f:convertNumber pattern="#,##0.00"/>
+                                </h:outputText></strong></td>
+                                <td>$<h:outputText value="#{p.cuotaMensual}">
+                                    <f:convertNumber pattern="#,##0.00"/>
+                                </h:outputText></td>
+                                <td>#{p.plazoAnios} años</td>
+                                <td><span class="badge badge-espera">#{p.estado}</span></td>
+                                <td>
+                                    <h:form>
+                                        <h:inputHidden value="#{gerenteSucursalBean.idPrestamoSeleccionado}"/>
+                                        <h:commandButton value="✓ Aprobar"
+                                                         action="#{gerenteSucursalBean.aprobar(p.idPrestamo)}"
+                                                         styleClass="btn btn-success btn-sm"/>
+                                        <h:commandButton value="✗ Rechazar"
+                                                         action="#{gerenteSucursalBean.rechazar(p.idPrestamo)}"
+                                                         styleClass="btn btn-danger btn-sm"
+                                                         style="margin-left:6px"/>
+                                    </h:form>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                        <h:panelGroup rendered="#{empty gerenteSucursalBean.prestamosEnEspera}">
+                            <tr>
+                                <td colspan="7" style="text-align:center;color:#7f8c8d;padding:20px">
+                                    No hay préstamos pendientes de aprobación.
+                                </td>
+                            </tr>
+                        </h:panelGroup>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

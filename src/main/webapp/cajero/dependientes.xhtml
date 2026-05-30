@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<ui:composition template="../template.xhtml">
+    <ui:define name="titulo">Cajero — Registrar Dependiente</ui:define>
+
+    <ui:define name="sidebar">
+        <span class="menu-title">Cajero</span>
+        <a href="#{request.contextPath}/cajero/inicio.xhtml">🏠 Inicio</a>
+        <a href="#{request.contextPath}/cajero/clientes.xhtml">👤 Clientes</a>
+        <a href="#{request.contextPath}/cajero/cuentas.xhtml">💳 Cuentas</a>
+        <a href="#{request.contextPath}/cajero/operaciones.xhtml">💰 Depósito / Retiro</a>
+        <a href="#{request.contextPath}/cajero/prestamos.xhtml">📋 Préstamos</a>
+        <a href="#{request.contextPath}/cajero/dependientes.xhtml" class="active">🏪 Dependientes</a>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="page-title">Registrar dependiente del banco</h1>
+
+        <h:messages styleClass="alert alert-success" globalOnly="true"/>
+
+        <div class="card">
+            <div class="card-title">Datos del dependiente</div>
+            <h:form id="formDependiente">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre</label>
+                        <h:inputText value="#{dependienteBean.nuevo.nombre}"
+                                     placeholder="Ej: Pablo Andrés" required="true"
+                                     styleClass="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Apellido</label>
+                        <h:inputText value="#{dependienteBean.nuevo.apellido}"
+                                     placeholder="Ej: Pérez Martínez" required="true"
+                                     styleClass="form-control"/>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>DUI</label>
+                        <h:inputText value="#{dependienteBean.nuevo.dui}"
+                                     placeholder="00000000-0" required="true"
+                                     styleClass="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <h:inputText value="#{dependienteBean.telefono}"
+                                     placeholder="Ej: 7234-5678"
+                                     styleClass="form-control"/>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <h:inputText value="#{dependienteBean.nuevo.email}"
+                                     placeholder="correo@comercio.com" required="true"
+                                     styleClass="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Contraseña temporal</label>
+                        <h:inputSecret value="#{dependienteBean.nuevo.password}"
+                                       required="true" styleClass="form-control"/>
+                    </div>
+                </div>
+
+                <h:outputText value="— Datos del comercio —"
+                              style="display:block;font-weight:700;margin:16px 0 12px;color:#2c3e50"/>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre del comercio</label>
+                        <h:inputText value="#{dependienteBean.nombreComercio}"
+                                     placeholder="Ej: Farmacia San Nicolás" required="true"
+                                     styleClass="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de comercio</label>
+                        <h:selectOneMenu value="#{dependienteBean.tipoComercio}"
+                                         styleClass="form-control">
+                            <f:selectItem itemLabel="Gasolinera" itemValue="GASOLINERA"/>
+                            <f:selectItem itemLabel="Farmacia"   itemValue="FARMACIA"/>
+                            <f:selectItem itemLabel="Tienda"     itemValue="TIENDA"/>
+                            <f:selectItem itemLabel="Otro"       itemValue="OTRO"/>
+                        </h:selectOneMenu>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dirección del comercio</label>
+                        <h:inputText value="#{dependienteBean.direccionComercio}"
+                                     placeholder="Ej: Col. Escalón #56"
+                                     styleClass="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Municipio / Departamento</label>
+                        <h:inputText value="#{dependienteBean.municipio}"
+                                     placeholder="Ej: San Salvador"
+                                     styleClass="form-control"/>
+                    </div>
+                </div>
+
+                <div style="background:#fef9e7;border:1px solid #f5c518;border-radius:8px;padding:12px;margin:12px 0;font-size:13px">
+                    💡 Comisión por operación: <strong>5%</strong> — El dependiente recibe el 5% de comisión
+                    por cada depósito o retiro que realice a través del servicio web.
+                </div>
+
+                <div style="display:flex;gap:12px">
+                    <h:commandButton value="Registrar dependiente"
+                                     action="#{dependienteBean.registrar}"
+                                     styleClass="btn btn-primary"/>
+                    <h:commandButton value="Limpiar"
+                                     action="#{dependienteBean.limpiar}"
+                                     styleClass="btn btn-secondary" immediate="true"/>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

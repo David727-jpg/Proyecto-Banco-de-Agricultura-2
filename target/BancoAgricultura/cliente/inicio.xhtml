@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<ui:composition template="../template.xhtml">
+    <ui:define name="titulo">Mi cuenta</ui:define>
+
+    <ui:define name="sidebar">
+        <span class="menu-title">Mi cuenta</span>
+        <a href="#{request.contextPath}/cliente/inicio.xhtml" class="active">🏠 Inicio</a>
+        <a href="#{request.contextPath}/cliente/movimientos.xhtml">📊 Mis movimientos</a>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="page-title">Bienvenid@, #{sessionBean.usuarioActual.nombre}</h1>
+
+        <h:messages styleClass="alert alert-success" globalOnly="true"/>
+        <h:messages styleClass="alert alert-error"/>
+
+        <!-- Mis cuentas -->
+        <div class="card">
+            <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+                <span>Mis cuentas bancarias</span>
+                <h:form>
+                    <h:commandButton value="+ Crear cuenta"
+                                     action="#{clienteBean.crearCuenta}"
+                                     styleClass="btn btn-success btn-sm"
+                                     rendered="#{clienteBean.puedeCrearCuenta}"/>
+                    <h:outputText value="Máximo 3 cuentas alcanzado"
+                                  style="font-size:12px;color:#7f8c8d"
+                                  rendered="#{!clienteBean.puedeCrearCuenta}"/>
+                </h:form>
+            </div>
+
+            <div class="cuentas-grid">
+                <ui:repeat value="#{clienteBean.misCuentas}" var="cuenta">
+                    <div class="cuenta-card">
+                        <div class="cuenta-num">N° #{cuenta.numeroCuenta}</div>
+                        <div class="cuenta-saldo">
+                            $<h:outputText value="#{cuenta.saldo}">
+                                <f:convertNumber pattern="#,##0.00"/>
+                            </h:outputText>
+                        </div>
+                        <div class="cuenta-label">Saldo disponible</div>
+                    </div>
+                </ui:repeat>
+
+                <h:panelGroup rendered="#{empty clienteBean.misCuentas}">
+                    <div style="color:#7f8c8d;font-size:14px;padding:20px">
+                        No tienes cuentas registradas aún.
+                    </div>
+                </h:panelGroup>
+            </div>
+        </div>
+
+        <!-- Actividad reciente -->
+        <div class="card">
+            <div class="card-title">Actividad reciente</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Cuenta</th>
+                            <th>Monto</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{clienteBean.movimientosRecientes}" var="mov">
+                            <tr>
+                                <td>
+                                    <span class="badge
+                                        #{mov.tipo == 'DEPOSITO' ? 'badge-aprobado' :
+                                          mov.tipo == 'RETIRO'   ? 'badge-rechazado' :
+                                          'badge-espera'}">
+                                        #{mov.tipo}
+                                    </span>
+                                </td>
+                                <td>#{mov.cuentaOrigen != null ? mov.cuentaOrigen : mov.cuentaDestino}</td>
+                                <td style="font-weight:700;
+                                    color:#{mov.tipo == 'DEPOSITO' ? '#27ae60' : '#e74c3c'}">
+                                    #{mov.tipo == 'DEPOSITO' ? '+' : '-'}$<h:outputText value="#{mov.monto}">
+                                        <f:convertNumber pattern="#,##0.00"/>
+                                    </h:outputText>
+                                </td>
+                                <td>
+                                    <h:outputText value="#{mov.fechaTransaccion}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                                    </h:outputText>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                        <h:panelGroup rendered="#{empty clienteBean.movimientosRecientes}">
+                            <tr>
+                                <td colspan="4" style="text-align:center;color:#7f8c8d;padding:20px">
+                                    No hay movimientos registrados.
+                                </td>
+                            </tr>
+                        </h:panelGroup>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<ui:composition template="../template.xhtml">
+    <ui:define name="titulo">Cajero — Cuentas</ui:define>
+
+    <ui:define name="sidebar">
+        <span class="menu-title">Cajero</span>
+        <a href="#{request.contextPath}/cajero/inicio.xhtml">🏠 Inicio</a>
+        <a href="#{request.contextPath}/cajero/clientes.xhtml">👤 Clientes</a>
+        <a href="#{request.contextPath}/cajero/cuentas.xhtml" class="active">💳 Cuentas</a>
+        <a href="#{request.contextPath}/cajero/operaciones.xhtml">💰 Depósito / Retiro</a>
+        <a href="#{request.contextPath}/cajero/prestamos.xhtml">📋 Préstamos</a>
+        <a href="#{request.contextPath}/cajero/dependientes.xhtml">🏪 Dependientes</a>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="page-title">Cuentas de clientes</h1>
+
+        <!-- Buscar por DUI -->
+        <div class="card">
+            <div class="card-title">Buscar cliente por DUI</div>
+            <h:form id="formBuscar">
+                <div style="display:flex;gap:12px;align-items:flex-end">
+                    <div class="form-group" style="flex:1;margin-bottom:0">
+                        <label>DUI del cliente</label>
+                        <h:inputText value="#{cajeroBean.duiBusqueda}"
+                                     placeholder="Ej: 46318863-9"
+                                     styleClass="form-control"/>
+                    </div>
+                    <h:commandButton value="Buscar cliente"
+                                     action="#{cajeroBean.buscarClientePorDui}"
+                                     styleClass="btn btn-primary"/>
+                </div>
+            </h:form>
+        </div>
+
+        <!-- Resultado de búsqueda -->
+        <h:panelGroup rendered="#{cajeroBean.clienteEncontrado != null}">
+            <div class="card">
+                <div class="card-title">
+                    Cliente: #{cajeroBean.clienteEncontrado.nombreCompleto}
+                    — DUI: #{cajeroBean.clienteEncontrado.dui}
+                    — Salario: $#{cajeroBean.clienteEncontrado.salario}
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N° Cuenta</th>
+                                <th>Saldo actual</th>
+                                <th>Movimientos</th>
+                                <th>Fecha apertura</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <ui:repeat value="#{cajeroBean.cuentasCliente}" var="cuenta">
+                                <tr>
+                                    <td><strong>#{cuenta.numeroCuenta}</strong></td>
+                                    <td style="color:#27ae60;font-weight:700">
+                                        $<h:outputText value="#{cuenta.saldo}">
+                                            <f:convertNumber pattern="#,##0.00"/>
+                                        </h:outputText>
+                                    </td>
+                                    <td>—</td>
+                                    <td>
+                                        <h:outputText value="#{cuenta.fechaApertura}">
+                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                        </h:outputText>
+                                    </td>
+                                    <td>
+                                        <a href="#" style="color:#2980b9;font-size:13px">Ver historial</a>
+                                    </td>
+                                </tr>
+                            </ui:repeat>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Saldo total -->
+                <div style="text-align:right;margin-top:12px;font-weight:700;font-size:16px">
+                    Saldo total: $<h:outputText value="#{cajeroBean.saldoTotal}">
+                        <f:convertNumber pattern="#,##0.00"/>
+                    </h:outputText>
+                </div>
+
+                <!-- Botón crear cuenta si tiene menos de 3 -->
+                <h:form style="margin-top:16px">
+                    <h:commandButton value="+ Crear nueva cuenta"
+                                     action="#{cajeroBean.crearCuenta}"
+                                     styleClass="btn btn-success"
+                                     rendered="#{cajeroBean.puedeCrearCuenta}"/>
+                    <h:outputText value="⚠ Este cliente ya tiene 3 cuentas (máximo permitido)"
+                                  styleClass="alert alert-info"
+                                  style="display:inline-block"
+                                  rendered="#{!cajeroBean.puedeCrearCuenta}"/>
+                </h:form>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{cajeroBean.mensajeError != null}">
+            <div class="alert alert-error">#{cajeroBean.mensajeError}</div>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>
+</html>

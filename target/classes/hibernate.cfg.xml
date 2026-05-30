@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+    <session-factory>
+        <!-- Conexión a MySQL - CAMBIA los datos de tu base de datos -->
+        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+        <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/banco_agricultura?useSSL=false&amp;serverTimezone=UTC</property>
+        <property name="hibernate.connection.username">root</property>
+        <property name="hibernate.connection.password"></property>
+
+        <!-- Dialecto MySQL -->
+        <property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
+
+        <!-- Crea/actualiza tablas automáticamente -->
+        <property name="hibernate.hbm2ddl.auto">update</property>
+
+        <!-- Ver las consultas SQL en consola (útil para desarrollo) -->
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+
+        <!-- Registrar todas las entidades -->
+        <mapping class="edu.udb.banco.model.Rol"/>
+        <mapping class="edu.udb.banco.model.Usuario"/>
+        <mapping class="edu.udb.banco.model.Sucursal"/>
+        <mapping class="edu.udb.banco.model.CuentaBancaria"/>
+        <mapping class="edu.udb.banco.model.Transaccion"/>
+        <mapping class="edu.udb.banco.model.Prestamo"/>
+        <mapping class="edu.udb.banco.model.Empleado"/>
+        <mapping class="edu.udb.banco.model.SolicitudPersonal"/>
+    </session-factory>
+</hibernate-configuration>

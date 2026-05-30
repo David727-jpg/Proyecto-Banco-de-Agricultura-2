@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<ui:composition template="../template.xhtml">
+    <ui:define name="titulo">Gerente — Préstamos</ui:define>
+
+    <ui:define name="sidebar">
+        <span class="menu-title">Gerente Sucursal</span>
+        <a href="#{request.contextPath}/gerente_sucursal/inicio.xhtml">🏠 Inicio</a>
+        <a href="#{request.contextPath}/gerente_sucursal/personal.xhtml">👥 Personal</a>
+        <a href="#{request.contextPath}/gerente_sucursal/prestamos.xhtml" class="active">📋 Préstamos</a>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="page-title">Gestión de Préstamos</h1>
+
+        <h:messages styleClass="alert alert-success" globalOnly="true"/>
+
+        <div class="card">
+            <div class="card-title">Préstamos pendientes de aprobación</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Solicitante</th>
+                            <th>DUI</th>
+                            <th>Monto</th>
+                            <th>Interés</th>
+                            <th>Cuota/mes</th>
+                            <th>Plazo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{gerenteSucursalBean.prestamosEnEspera}" var="p">
+                            <tr>
+                                <td>#{p.idPrestamo}</td>
+                                <td><strong>#{p.cliente.nombreCompleto}</strong></td>
+                                <td>#{p.cliente.dui}</td>
+                                <td style="color:#1a1a2e;font-weight:700">
+                                    $<h:outputText value="#{p.montoSolicitado}">
+                                        <f:convertNumber pattern="#,##0.00"/>
+                                    </h:outputText>
+                                </td>
+                                <td>#{p.tasaInteres}%</td>
+                                <td>$<h:outputText value="#{p.cuotaMensual}">
+                                    <f:convertNumber pattern="#,##0.00"/>
+                                </h:outputText></td>
+                                <td>#{p.plazoAnios} años</td>
+                                <td><span class="badge badge-espera">EN ESPERA</span></td>
+                                <td>
+                                    <h:form>
+                                        <h:commandButton value="✓ Aprobar"
+                                            action="#{gerenteSucursalBean.aprobar(p.idPrestamo)}"
+                                            styleClass="btn btn-success btn-sm"/>
+                                        &#160;
+                                        <h:commandButton value="✗ Rechazar"
+                                            action="#{gerenteSucursalBean.rechazar(p.idPrestamo)}"
+                                            styleClass="btn btn-danger btn-sm"/>
+                                    </h:form>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                        <h:panelGroup rendered="#{empty gerenteSucursalBean.prestamosEnEspera}">
+                            <tr>
+                                <td colspan="9" style="text-align:center;color:#7f8c8d;padding:24px">
+                                    No hay préstamos pendientes de revisión.
+                                </td>
+                            </tr>
+                        </h:panelGroup>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Historial completo -->
+        <div class="card">
+            <div class="card-title">Historial de préstamos gestionados</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Solicitante</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{gerenteSucursalBean.todosLosPrestamos}" var="p">
+                            <tr>
+                                <td>#{p.idPrestamo}</td>
+                                <td>#{p.cliente.nombreCompleto}</td>
+                                <td>$<h:outputText value="#{p.montoSolicitado}">
+                                    <f:convertNumber pattern="#,##0.00"/>
+                                </h:outputText></td>
+                                <td>
+                                    <span class="badge
+                                        #{p.estado == 'EN_ESPERA'  ? 'badge-espera'   :
+                                          p.estado == 'APROBADO'   ? 'badge-aprobado' :
+                                          'badge-rechazado'}">
+                                        #{p.estado}
+                                    </span>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>

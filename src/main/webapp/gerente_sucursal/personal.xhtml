@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+
+<ui:composition template="../template.xhtml">
+    <ui:define name="titulo">Gerente — Gestión de Personal</ui:define>
+
+    <ui:define name="sidebar">
+        <span class="menu-title">Gerente Sucursal</span>
+        <a href="#{request.contextPath}/gerente_sucursal/inicio.xhtml">🏠 Inicio</a>
+        <a href="#{request.contextPath}/gerente_sucursal/personal.xhtml" class="active">👥 Personal</a>
+        <a href="#{request.contextPath}/gerente_sucursal/prestamos.xhtml">📋 Préstamos</a>
+    </ui:define>
+
+    <ui:define name="contenido">
+        <h1 class="page-title">Gestión de Personal</h1>
+
+        <h:messages styleClass="alert alert-success" globalOnly="true"/>
+
+        <!-- Nuevo ingreso -->
+        <div class="card">
+            <div class="card-title">Solicitar nuevo ingreso de personal</div>
+            <h:form id="formIngreso">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre del candidato</label>
+                        <h:inputText value="#{gerenteSucursalBean.solicitud.nombreCandidato}"
+                                     placeholder="Nombre completo" required="true"
+                                     styleClass="form-control"/>
+                    </div>
+                    <div class="form-group">
+                        <label>DUI del candidato</label>
+                        <h:inputText value="#{gerenteSucursalBean.solicitud.duiCandidato}"
+                                     placeholder="00000000-0" required="true"
+                                     styleClass="form-control"/>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Rol propuesto</label>
+                    <h:selectOneMenu value="#{gerenteSucursalBean.idRolPropuesto}"
+                                     styleClass="form-control">
+                        <f:selectItem itemLabel="Cajero"         itemValue="3"/>
+                        <f:selectItem itemLabel="Personal limpieza" itemValue="6"/>
+                        <f:selectItem itemLabel="Secretaria"     itemValue="7"/>
+                        <f:selectItem itemLabel="Asesor financiero" itemValue="8"/>
+                    </h:selectOneMenu>
+                </div>
+                <div style="background:#eaf4fb;border:1px solid #2980b9;border-radius:8px;padding:12px;margin:12px 0;font-size:13px">
+                    ℹ Esta solicitud quedará en estado <strong>En espera de aprobación</strong>
+                    hasta que el Gerente General la autorice.
+                </div>
+                <h:commandButton value="Enviar solicitud"
+                                 action="#{gerenteSucursalBean.enviarSolicitudPersonal}"
+                                 styleClass="btn btn-primary"/>
+            </h:form>
+        </div>
+
+        <!-- Tabla de empleados (con baja lógica) -->
+        <div class="card">
+            <div class="card-title">Tabla de empleados — Bajas</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Puesto</th>
+                            <th>Email</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <ui:repeat value="#{gerenteSucursalBean.empleadosSucursal}" var="emp">
+                            <tr>
+                                <td>#{emp.usuario.nombreCompleto}</td>
+                                <td>#{emp.usuario.rol.nombreRol}</td>
+                                <td>#{emp.usuario.email}</td>
+                                <td>
+                                    <span class="badge #{emp.estado ? 'badge-activo' : 'badge-inactivo'}">
+                                        #{emp.estado ? 'Activo' : 'Inactivo'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <h:form>
+                                        <h:commandButton
+                                            value="#{emp.estado ? 'Dar de baja' : 'Reactivar'}"
+                                            action="#{gerenteSucursalBean.toggleEstadoEmpleado(emp.idEmpleado)}"
+                                            styleClass="btn btn-sm #{emp.estado ? 'btn-danger' : 'btn-success'}"/>
+                                    </h:form>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
+</html>
